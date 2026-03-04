@@ -1,0 +1,21 @@
+{
+  "name": "maximepodgorski",
+  "owner": {
+    "name": "MaximePodgorski",
+    "email": "maxime@getlyse.com"
+  },
+  "metadata": {
+    "description": "Claude Code plugins by MaximePodgorski"
+  },
+  "plugins": [
+    {
+      "name": "claude-plugin",
+      "source": "./",
+      "description": "Design system skills for Claude Code — Figma to production, DS-compliant",
+      "version": "1.0.0",
+      "author": { "name": "MaximePodgorski" },
+      "category": "productivity",
+      "tags": ["design-system", "component", "figma", "accessibility", "tokens"]
+    }
+  ]
+}

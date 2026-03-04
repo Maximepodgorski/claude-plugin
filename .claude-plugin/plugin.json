@@ -1,0 +1,12 @@
+{
+  "name": "claude-plugin",
+  "version": "1.0.0",
+  "description": "Design system skills for Claude Code — Figma to production, DS-compliant.",
+  "author": {
+    "name": "MaximePodgorski",
+    "url": "https://github.com/Maximepodgorski"
+  },
+  "repository": "https://github.com/Maximepodgorski/claude-plugin",
+  "license": "MIT",
+  "keywords": ["design-system", "component", "figma", "accessibility", "tokens"]
+}
