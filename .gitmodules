@@ -1,0 +1,3 @@
+[submodule "skills"]
+	path = skills
+	url = git@github.com:Maximepodgorski/agent-skills.git
