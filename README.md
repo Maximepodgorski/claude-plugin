@@ -19,7 +19,7 @@
 **Skills for Claude Code. Install once, use everywhere.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](./)
+[![Version](https://img.shields.io/badge/version-1.1-blue.svg)](./)
 
 </div>
 
@@ -44,31 +44,44 @@ A plugin for [Claude Code](https://claude.ai/code) that adds specialized skills 
 
 > **Figma to production. DS-compliant. Zero hardcoded values.**
 
-Give Claude a Figma link or a description, and it handles the rest — spec, docs, implementation, review, audit. It enforces Atomic Design, BEM, DTCG tokens, WCAG 2.1 AA and catches every hardcoded `#hex` or `16px` before it hits your codebase.
+Give Claude a Figma link or a description, and it handles the rest — spec, spec-review, docs, implementation, review, audit. It enforces Atomic Design, BEM, DTCG tokens, WCAG 2.1 AA and catches every hardcoded `#hex` or `16px` before it hits your codebase.
 
 **Stack-agnostic:** React · Vue · Svelte · Angular · Web Components.
 
-#### 5 Actions
+#### 6 Actions
 
 | Action | What it does | Output |
 |--------|-------------|--------|
-| **`structure`** | Generate a component spec from Figma or description | Spec in `ds/specs/active/` |
+| **`spec`** | Generate a component spec from Figma or description | Spec in `ds/specs/active/` |
+| **`spec-review`** | Multi-perspective spec review (4 parallel reviewers) | Consolidated review with verdicts |
 | **`doc`** | Generate component documentation | `doc.md` next to your component |
 | **`dev`** | Implement the component (iterative ship loop) | Production-ready code |
 | **`review`** | Check compliance against 5 DS principles | COMPLIANT / NEEDS WORK / NON-COMPLIANT |
 | **`audit`** | Audit an entire directory or design system | Report in `ds/audits/active/` |
 
+#### Spec-Review: 4 Parallel Perspectives
+
+| Perspective | Focus | Verdict |
+|-------------|-------|---------|
+| **Front Engineer** | Implementability, types, edge cases, testability | READY / NEEDS WORK / BLOCKED |
+| **DS Manager** | Consistency, naming, tokens, composition, API surface | CONSISTENT / NEEDS ALIGNMENT / INCONSISTENT |
+| **Accessibility Specialist** | WCAG 2.1 AA, keyboard, ARIA, screen reader, contrast | ACCESSIBLE / GAPS / NON-COMPLIANT |
+| **Product Designer** | Design intent, states, responsive, content flexibility | FAITHFUL / DRIFT / MISSING INTENT |
+
+Consolidated verdicts: **APPROVED** · **APPROVED WITH NOTES** · **NEEDS REVISION** · **BLOCKED**
+
 #### Workflow
 
 ```
-┌─────────────┐     ┌─────────┐     ┌─────────┐     ┌──────────┐
-│  structure   │────▶│   doc   │────▶│   dev   │────▶│  review  │
-│  (spec it)   │     │(doc it) │     │(build it)│    │(check it)│
-└─────────────┘     └─────────┘     └─────────┘     └──────────┘
+┌──────┐     ┌─────────────┐     ┌─────────┐     ┌─────────┐     ┌──────────┐
+│ spec │────▶│ spec-review │────▶│   doc   │────▶│   dev   │────▶│  review  │
+│      │     │ (4 experts)  │     │(doc it) │     │(build it)│    │(check it)│
+└──────┘     └─────────────┘     └─────────┘     └─────────┘     └──────────┘
 
-Quick path:     dev Button [figma-link]
-Maintenance:    review src/components/Button.vue
-System-wide:    audit src/components/
+Quick path:      dev Button [figma-link]
+Spec validation: spec-review Button
+Maintenance:     review src/components/Button.vue
+System-wide:     audit src/components/
 ```
 
 #### What It Enforces
@@ -90,7 +103,7 @@ System-wide:    audit src/components/
 Paste a Figma link — the plugin extracts the component tree, props, variants, and tokens automatically via [Figma MCP](https://github.com/anthropics/claude-code/blob/main/docs/figma.md).
 
 ```
-/claude-plugin:component structure Button https://figma.com/design/abc123/...?node-id=1-2
+/claude-plugin:component spec Button https://figma.com/design/abc123/...?node-id=1-2
 /claude-plugin:component dev Button https://figma.com/design/abc123/...?node-id=1-2
 ```
 
@@ -124,7 +137,7 @@ Figma link
 Just describe what you need. The plugin scans your project for existing tokens and conventions.
 
 ```
-/claude-plugin:component structure Button
+/claude-plugin:component spec Button
 /claude-plugin:component dev "A toggle switch with on/off states, supports disabled"
 ```
 
@@ -134,10 +147,13 @@ Just describe what you need. The plugin scans your project for existing tokens a
 
 ```bash
 # Spec from Figma
-/claude-plugin:component structure Button https://figma.com/design/...
+/claude-plugin:component spec Button https://figma.com/design/...
 
 # Spec from description
-/claude-plugin:component structure "Dropdown menu with search and keyboard nav"
+/claude-plugin:component spec "Dropdown menu with search and keyboard nav"
+
+# Review spec from 4 expert perspectives
+/claude-plugin:component spec-review Button
 
 # Implement with ship loop
 /claude-plugin:component dev Button https://figma.com/design/...
@@ -164,9 +180,11 @@ claude-plugin/
 └── skills/
     └── component/                    ← Component skill
         ├── SKILL.md                  ← Entry point, action router
+        ├── CHANGELOG.md              ← Release notes
         └── references/
             ├── actions/              ← What the skill does
-            │   ├── structure.md
+            │   ├── spec.md
+            │   ├── spec-review.md
             │   ├── doc.md
             │   ├── dev.md
             │   ├── review.md
